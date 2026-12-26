@@ -26,19 +26,27 @@ git push -u origin main
 
 ## 2. Connect Cloudflare Pages
 
-1. In the Cloudflare dashboard, create a new **Pages** project and choose to import a Git repository.
-2. Pick `apni-khidki`.
-3. Use these build settings:
+1. Sign in at <https://dash.cloudflare.com>. A free account is enough.
+2. Open **Workers & Pages** and select **Create application**.
+3. At the bottom of the page, select the link to continue to **Pages** (it says **Get started** or **Continue to Pages**). The main buttons above it make a Worker, which is a different product.
+4. Select **Import an existing Git repository**, then **GitHub**.
+5. When GitHub asks, choose **Only select repositories** and pick `apni-khidki`.
+6. Select the repository, then **Begin setup**.
+7. Fill in:
 
 | Setting | Value |
 |---|---|
+| Project name | `apni-khidki`. This becomes your address, so change it if it's taken |
+| Production branch | `main` |
 | Framework preset | None |
-| Build command | leave empty |
+| Build command | `exit 0` |
 | Build output directory | `/` |
 
-4. Deploy. You get an address ending in `.pages.dev`.
+8. Select **Save and Deploy**.
 
-From then on, every change you push to GitHub goes live by itself. Cloudflare moves its menus around now and then, so the button names may differ a little.
+Your address will look like `https://apni-khidki.pages.dev`. From then on, every push to `main` goes live by itself. Button names may change a little over time.
+
+Everything in the repository is served, including the README and these guides, even if the repository is private. Never put passwords or private notes in it.
 
 ## 3. After the first deploy
 

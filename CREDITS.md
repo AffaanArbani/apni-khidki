@@ -30,6 +30,7 @@ The 3D pictures in `models/`, plus `places/view.jpg` and `brand/share.jpg`, are 
 
 ## Code, icons and fonts
 
+- Site built using [Claude](https://claude.ai), Anthropic's AI assistant
 - [Three.js r128](https://github.com/mrdoob/three.js), MIT licence
 - [Lucide icons](https://lucide.dev), ISC licence
 - [Marcellus](https://fonts.google.com/specimen/Marcellus) and [Figtree](https://fonts.google.com/specimen/Figtree), SIL Open Font Licence, loaded from Google Fonts

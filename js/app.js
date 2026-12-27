@@ -76,7 +76,7 @@ function compare() {
 }
 
 // 360° view
-const st = { home: 'baya', floor: 15, ang: 225, year: 2028, eve: false, guess: false, mode: 'win', ty: 2026, names: matchMedia('(min-width:700px)').matches }, D = [['N', 'north'], ['NE', 'north-east'], ['E', 'east'], ['SE', 'south-east'], ['S', 'south'], ['SW', 'south-west'], ['W', 'west'], ['NW', 'north-west']];
+const st = { home: 'baya', floor: 15, ang: 225, year: 2028, eve: false, guess: false, mode: 'win', ty: 2026, sun: null, day: 'today', names: matchMedia('(min-width:700px)').matches }, D = [['N', 'north'], ['NE', 'north-east'], ['E', 'east'], ['SE', 'south-east'], ['S', 'south'], ['SW', 'south-west'], ['W', 'west'], ['NW', 'north-west']];
 // towers at the edge of the map start off facing Byculla, where there's something to see
 const inward = () => { const h = tw(); if (st.mode === 'win' && Math.hypot(h.x, h.z) > 1250) st.ang = (Math.atan2(-h.x, h.z) * 180 / Math.PI + 360) % 360; };
 const pageOf = t => ({ s: 'salsette', jas: 'jasdan', cont: 'continental', bel: 'bellevue', planet: 'planetgodrej', viv: 'vivarea', belv: 'belvedere', pm: 'pmahalaxmi', eif: 'eiffel', orc: 'orchidenclave', min: 'minerva', lb: 'bellissimo', nat: 'nathani', sim: 'simana', mag: 'magnum', ahan: 'aranya', avyan: 'aranya' })[t.id.replace(/\d+$/, '')] || t.id.replace(/\d+$/, '');
@@ -85,13 +85,38 @@ const hid = yr => { const h = tw(), l = T.filter(t => t !== h && (!t.g || st.gue
 const opt = l => l.map(t => `<option value="${t.id}">${t.n}</option>`).join(''); $('home').innerHTML = `<optgroup label="Projects on this site">${opt(T.filter(t => !t.old && !/^s\d/.test(t.id)))}</optgroup><optgroup label="Existing towers">${opt(T.filter(t => (t.old || /^s\d/.test(t.id))).sort((a, b) => a.n.localeCompare(b.n)))}</optgroup>`;
 $('tall').innerHTML = [...T].filter(t => t.y <= 2026 && t.h >= 150).sort((a, b) => b.h - a.h).map(t => `<li><span>${t.n}${t.uc ? ', being built' : ''}</span><i><b style="width:${t.h / 3.01}%"></b></i><span>${Math.round(t.h)} m, ${t.fl} floors</span></li>`).join('');
 $('dirs').innerHTML = D.map((d, i) => `<button data-i="${i}" aria-label="Look ${d[1]}">${d[0]}</button>`).join('');
+
+// the sun over this area: real position for any date and time (NOAA's formulas, India time)
+const DAYS = { today: null, mar: [3, 21], jun: [6, 21], dec: [12, 21] };
+const sunAt = (min, day) => {
+  const d = new Date(Date.now() + 19800000), y = d.getUTCFullYear(), md = DAYS[day] || [d.getUTCMonth() + 1, d.getUTCDate()], r = Math.PI / 180;
+  const c = (Date.UTC(y, md[0] - 1, md[1], 0, min - 330) / 864e5 - 10957.5) / 36525, L = (280.46646 + c * 36000.76983) % 360, M = (357.52911 + c * 35999.05029) * r, e = .016708634 - c * .000042037;
+  const lon = (L + Math.sin(M) * (1.914602 - c * .004817) + Math.sin(2 * M) * .019993 - .00569 - .00478 * Math.sin((125.04 - 1934.136 * c) * r)) * r, ob = (23.439291 - c * .0130042 + .00256 * Math.cos((125.04 - 1934.136 * c) * r)) * r;
+  const dec = Math.asin(Math.sin(ob) * Math.sin(lon)), v = Math.tan(ob / 2) ** 2, l2 = 2 * L * r, eq = 4 / r * (v * Math.sin(l2) - 2 * e * Math.sin(M) + 4 * e * v * Math.sin(M) * Math.cos(l2) - .5 * v * v * Math.sin(2 * l2) - 1.25 * e * e * Math.sin(2 * M));
+  const ha = ((min + eq + 4 * AREA.lng - 330) / 4 - 180) * r, la = AREA.lat * r, alt = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(ha));
+  return { alt: alt / r, az: (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(la) - Math.tan(dec) * Math.cos(la)) / r + 540) % 360 };
+};
+const RS = {}, riseSet = day => { if (RS[day]) return RS[day]; let a, b; for (let m = 300; m < 1230; m++) { const u = sunAt(m, day).alt > -.833; if (u && !a) a = m; if (u) b = m; } return RS[day] = [a, b]; };
+const clock = m => `${(Math.floor(m / 60) + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'am' : 'pm'}`;
+// towers on our map that stand higher than this window: bearing, half-width and how high they reach into the sky
+const walls = () => { const h = tw(), y = eye(); return T.filter(t => t !== h && (!t.g || st.guess) && t.y <= st.year && t.h > y).map(t => {
+  const at = (x, z) => Math.atan2(x - h.x, h.z - z) * 180 / Math.PI, d = Math.hypot(t.x - h.x, t.z - h.z); let m = at(t.x, t.z), w = Math.atan(17 / d) * 180 / Math.PI;
+  if (t.f) { let a = 0, b = 0; for (let i = 0; i < t.f.length; i += 2) { const q = wrap(at(t.f[i], t.f[i + 1]) - m); a = Math.min(a, q); b = Math.max(b, q); } m += (a + b) / 2; w = (b - a) / 2; }
+  return { t, m, w, up: Math.atan((t.h - y) / d) * 180 / Math.PI, d }; }).sort((a, b) => a.d - b.d); };
+const blocker = (p, l) => l.find(q => Math.abs(wrap(p.az - q.m)) <= q.w && q.up > p.alt);
+function sunSay() {
+  const l = walls(), [rise, set] = riseSet(st.day), p = sunAt(set - 6, st.day), b = blocker(p, l), side = Math.abs(wrap(p.az - st.ang)), way = D[Math.round(p.az / 45) % 8][1], spans = [];
+  for (let m = Math.ceil(rise / 5) * 5; m <= set; m += 5) { const q = sunAt(m, st.day), on = Math.abs(wrap(q.az - st.ang)) < 85 && q.alt < 80 && !blocker(q, l), z = spans[spans.length - 1]; if (on) z && m - z[1] <= 5 ? z[1] = m : spans.push([m, m]); }
+  const good = spans.filter(s => s[1] - s[0] >= 20), about = m => clock(Math.round(m / 10) * 10);
+  $('sun-say').innerHTML = `Sunrise ${clock(rise)}, sunset ${clock(set)} to the ${way}. ${b ? `${b.t.n} blocks the sunset from this floor${b.t.y > 2026 ? ' once it’s up' : ''}.` : side < 60 ? 'No tower on our map blocks the sunset from here.' : `No tower blocks it, but you’d need a window facing ${way}.`} ${good.length ? `This side gets direct sun from about ${good.map(s => `${about(s[0])} to ${about(s[1])}`).join(' and ')}.` : 'This side gets little or no direct sun on this date.'}${eye() < 25 ? ' On a floor this low, nearby buildings may block more.' : ''}${st.sun == null ? ' Press Sun on the 3D view to watch it move through the day.' : ''}`;
+}
 let sayT; function up() {
   if (st.mode === 'time') { gl?.paint(); return; }
   const h = tw(); st.floor = Math.min(st.floor, h.fl); $('home').value = st.home; $('v-page').href = url(pageOf(h)); $('v-page').textContent = `Open ${get(pageOf(h)).n} page`; $('floor').max = h.fl; $('floor').value = st.floor; $('fl').textContent = `${st.floor} of ${h.fl}`; if (h.g && !st.guess) { st.guess = true; } $('guess').checked = st.guess;
-  $('head').textContent = `${D[dir()][0]} ${Math.round(st.ang) % 360}°`; [...$('dirs').children].forEach((b, i) => b.setAttribute('aria-pressed', i === dir())); document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === st.mode)); $('eve').setAttribute('aria-pressed', st.eve);
+  $('head').textContent = `${D[dir()][0]} ${Math.round(st.ang) % 360}°`; [...$('dirs').children].forEach((b, i) => b.setAttribute('aria-pressed', i === dir())); document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === st.mode)); $('eve').setAttribute('aria-pressed', st.sun != null); showSun();
   const ys = [2026, 2027, 2028, 2029, 2030].map(y => [y, hid(y)]); if (!$('years').children.length) $('years').innerHTML = ys.map(([y]) => `<button data-y="${y}">${y}<small></small></button>`).join('');
   [...$('years').children].forEach((b, i) => { b.setAttribute('aria-pressed', ys[i][0] === st.year); b.lastChild.textContent = ys[i][1].p + '%'; });
-  sayT ||= setTimeout(() => { sayT = 0; const ys = [2026, 2030].map(y => [y, hid(y)]), now = ys[0][1].p, a = `From floor ${st.floor}, facing ${D[dir()][1]}, `, f = ys[1][1].l.filter(q => q.t.y > 2026).sort((x, y) => x.t.y - y.t.y); const near = hid(2026).l.filter(q => !q.t.nl).sort((x, y) => x.d - y.d).slice(0, 2).map(q => q.t.n).join(' and '), was = near ? ` Already there: ${near}.` : ''; $('say').textContent = (f.length ? `${a}towers hide about ${now}% of the horizon today and ${ys[1][1].p}% by 2030. New: ${f.map(q => `${q.t.n} (${q.t.y}, ${Math.round(q.d / 10) * 10} m away)`).join(', ')}.` : now ? `${a}standing towers hide about ${now}% of the horizon. Nothing new on our map rises above this floor by 2030.` : `${a}nothing on our map rises above this floor by 2030.`) + was + (Math.hypot(tw().x, tw().z) > 1250 ? ' This tower is near the edge of our map, so some of its neighbours may be missing.' : ''); }, 160);
+  sayT ||= setTimeout(() => { sayT = 0; const ys = [2026, 2030].map(y => [y, hid(y)]), now = ys[0][1].p, a = `From floor ${st.floor}, facing ${D[dir()][1]}, `, f = ys[1][1].l.filter(q => q.t.y > 2026).sort((x, y) => x.t.y - y.t.y); const near = hid(2026).l.filter(q => !q.t.nl).sort((x, y) => x.d - y.d).slice(0, 2).map(q => q.t.n).join(' and '), was = near ? ` Already there: ${near}.` : ''; $('say').textContent = (f.length ? `${a}towers hide about ${now}% of the horizon today and ${ys[1][1].p}% by 2030. New: ${f.map(q => `${q.t.n} (${q.t.y}, ${Math.round(q.d / 10) * 10} m away)`).join(', ')}.` : now ? `${a}standing towers hide about ${now}% of the horizon. Nothing new on our map rises above this floor by 2030.` : `${a}nothing on our map rises above this floor by 2030.`) + was + (Math.hypot(tw().x, tw().z) > 1250 ? ' This tower is near the edge of our map, so some of its neighbours may be missing.' : ''); sunSay(); }, 160);
   gl?.paint();
 }
 const js = s => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = no; document.body.append(e); });
@@ -99,16 +124,25 @@ let city; const needCity = () => city ||= js(AREA.dir + '/city.js');
 async function view(id) {
   if (st.mode === 'time' && route === 'view') { st.eve = eve0; st.mode = 'win'; gl?.mode('win'); }
   if (id && T.some(t => t.id === id)) { st.home = id; st.floor = Math.round(tw().fl * .5); inward(); } up(); if (starting) return; starting = 1;
-  try { await Promise.all([js('js/vendor/three.min.js'), needCity(), js('js/scene.js')]); gl = Scene3D($('stage'), st, up, t => { if (route === 'time') location.hash = 'view-' + t.id; else { st.home = t.id; inward(); if (t.g) st.guess = $('guess').checked = true; up(); } }); $('wait').remove(); self.scene = gl; }
+  try { await Promise.all([js('js/vendor/three.min.js'), needCity(), js('js/scene.js')]); gl = Scene3D($('stage'), Object.assign(st, { at: () => sunAt(st.sun, st.day) }), up, t => { if (route === 'time') location.hash = 'view-' + t.id; else { st.home = t.id; inward(); if (t.g) st.guess = $('guess').checked = true; up(); } }); $('wait').remove(); self.scene = gl; }
   catch (e) { console.error(e); $('wait').textContent = 'The 3D view can’t run in this browser. The estimate beside it still works.'; }
 }
 $('home').onchange = e => { st.home = e.target.value; inward(); up(); }; $('floor').oninput = e => { st.floor = +e.target.value; up(); }; $('guess').onchange = e => { st.guess = e.target.checked; if (!st.guess && tw().g) st.home = 'baya'; up(); };
-$('dirs').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (gl && st.mode !== 'map') gl.face(b.dataset.i * 45); else { if (gl) { st.mode = 'win'; gl.mode('win'); } st.ang = b.dataset.i * 45; up(); } };
+$('dirs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.follow = false; if (gl && st.mode !== 'map') gl.face(b.dataset.i * 45); else { if (gl) { st.mode = 'win'; gl.mode('win'); } st.ang = b.dataset.i * 45; up(); } };
 $('years').onclick = e => { const b = e.target.closest('button'); if (b) { st.year = +b.dataset.y; up(); } };
 // names over the towers: on for big screens, off for phones, until the visitor chooses
 try { const n = localStorage.getItem('apnikhidki-names'); if (n) st.names = n === '1'; } catch {}
 const showNames = () => { $('names').setAttribute('aria-pressed', st.names); $('names').title = st.names ? 'Hide tower names' : 'Show tower names'; }; showNames();
-$('modes').onclick = e => { const m = e.target.dataset.m; if (m && gl) { gl.mode(m); up(); } }; $('eve').onclick = () => { st.eve = !st.eve; $('eve').setAttribute('aria-pressed', st.eve); up(); }; $('names').onclick = () => { st.names = !st.names; showNames(); try { localStorage.setItem('apnikhidki-names', +st.names); } catch {} gl?.paint(); }; $('spin').onclick = () => { if (!gl) return; if (st.mode === 'map') gl.mode('win'); gl.spin(!gl.spinning); up(); }; $('zin').onclick = () => gl?.zoomBy(1.3); $('zout').onclick = () => gl?.zoomBy(1 / 1.3);
+$('modes').onclick = e => { const m = e.target.dataset.m; if (m && gl) { st.follow = false; gl.mode(m); up(); } }; // the sun: a bar on the 3D view with a slider through the day, and Play
+let dayT; const halt = () => { clearInterval(dayT); dayT = 0; $('s-play').textContent = 'Play'; };
+const showSun = () => { const on = st.sun != null; $('stage').classList.toggle('sunny', on); $('day').value = st.day; $('s-find').setAttribute('aria-pressed', !!st.follow); $('s-find').textContent = st.follow ? 'Following sun' : 'Find sun'; if (!on) return; const [a, b] = riseSet(st.day); $('sun').value = st.sun; $('sun').setAttribute('aria-valuetext', clock(st.sun)); $('sun-t').textContent = clock(st.sun); $('s-up').innerHTML = `Sunrise<span> ${clock(a)}</span>`; $('s-dn').innerHTML = `Sunset<span> ${clock(b)}</span>`; };
+const track = now => { if (st.follow && gl && st.mode !== 'map') gl.aim(sunAt(st.sun, st.day), now); };
+const lookAt = m => { halt(); st.sun = m; if (gl && st.mode === 'map') gl.mode('win'); st.follow = true; if (gl) track(); else st.ang = sunAt(m, st.day).az; up(); };
+$('s-find').onclick = () => { if (st.follow) { st.follow = false; up(); return; } if (!gl) return; if (st.mode === 'map') gl.mode('win'); st.follow = true; track(); up(); };
+$('eve').onclick = () => { if (st.mode === 'time') { st.eve = !st.eve; $('eve').setAttribute('aria-pressed', st.eve); up(); } else if (st.sun != null) { halt(); st.sun = null; up(); } else lookAt(riseSet(st.day)[1] - 14); };
+$('sun').oninput = e => { halt(); st.sun = +e.target.value; track(1); up(); }; $('day').onchange = e => { st.day = e.target.value; if (st.sun == null) st.sun = riseSet(st.day)[1] - 60; track(); up(); };
+$('s-up').onclick = () => lookAt(riseSet(st.day)[0] + 14); $('s-dn').onclick = () => lookAt(riseSet(st.day)[1] - 14);
+$('s-play').onclick = () => { if (dayT) return halt(); const [a, b] = riseSet(st.day); if (st.sun > b - 20 || st.sun < a - 20) st.sun = a - 20; $('s-play').textContent = 'Pause'; track(); dayT = setInterval(() => { if (route !== 'view' || st.sun == null || st.sun > b + 40) return halt(); st.sun += 2; track(1); up(); }, 70); up(); }; $('names').onclick = () => { st.names = !st.names; showNames(); try { localStorage.setItem('apnikhidki-names', +st.names); } catch {} gl?.paint(); }; $('spin').onclick = () => { if (!gl) return; if (st.mode === 'map') gl.mode('win'); gl.spin(!gl.spinning); up(); }; $('zin').onclick = () => gl?.zoomBy(1.3); $('zout').onclick = () => gl?.zoomBy(1 / 1.3);
 
 const A = [[2019, 28500], [2020, 29200], [2021, 30800], [2022, 32900], [2023, 35100], [2024, 36200], [2025, 37500]], B = [[2025.95, 45150], [2026.2, 44050], [2026.45, 43900], [2026.7, 49000]];
 const plot = () => { const e = $('chart'), w = e.clientWidth, h = 340; if (!w) return; const X = y => 52 + (y - 2019) / 7.7 * (w - 112), Y = v => h - 34 - (v - 25000) / 26000 * (h - 80), ln = (d, c) => `<polyline points="${d.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="none" style="stroke:${c}" stroke-width="3.5" stroke-linejoin="round"/>` + d.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" style="fill:${c}"/>`).join('');
@@ -159,7 +193,7 @@ async function go() {
   document.querySelectorAll('.page').forEach(e => e.hidden = e.id !== 'pg-' + (p ? 'project' : route === 'time' ? 'view' : route)); $('pg-view').classList.toggle('tm', route === 'time'); if (route !== 'time' && playT) stop(); document.querySelectorAll('header [data-r]').forEach(a => a.dataset.r === (p ? 'projects' : route) ? (a.setAttribute('aria-current', 'page'), a.parentNode.scrollLeft = a.offsetLeft - 60) : a.removeAttribute('aria-current'));
   document.title = p ? `${p.n} | ${BRAND.name}` : route === 'home' ? NAMES.home : `${NAMES[route]} | ${BRAND.name}`; if (gl && !['view', 'time'].includes(route)) gl.spin(false); if (was !== route) scrollTo(0, 0);
   if (p) { project(p); if (tow3(p) && !self.CITY) { try { await needCity(); if (route === p.id) { const keep = ['p', 'b', 'g', 'l', 'r', 'y'].map(i => $('k-' + i).value); project(p); ['p', 'b', 'g', 'l', 'r', 'y'].forEach((i, k) => $('k-' + i).value = keep[k]); calc(); } } catch { } } }
-  if (route === 'projects') list(); if (route === 'street') street(x[0]); if (route === 'compare') { const c = x.filter(get).slice(0, 4); if (c.length) { pick = [...new Set(c)]; save(); } compare(); } if (route === 'view') view(x[0]); if (route === 'time') { const y = +x[0]; if (y) step = y < 1855 ? 0 : y < 2000 ? 1 : Math.min(32, y - 1998); if (st.mode !== 'time') { eve0 = st.eve; st.eve = true; $('eve').setAttribute('aria-pressed', true); st.mode = 'time'; gl?.mode('time'); } $('stage').classList.remove('used'); time(); view(); } links();
+  if (route === 'projects') list(); if (route === 'street') street(x[0]); if (route === 'compare') { const c = x.filter(get).slice(0, 4); if (c.length) { pick = [...new Set(c)]; save(); } compare(); } if (route === 'view') view(x[0]); $('eve').textContent = route === 'time' ? 'Evening' : 'Sun'; if (route === 'time') { const y = +x[0]; if (y) step = y < 1855 ? 0 : y < 2000 ? 1 : Math.min(32, y - 1998); if (st.mode !== 'time') { eve0 = st.eve; st.eve = true; $('eve').setAttribute('aria-pressed', true); st.mode = 'time'; gl?.mode('time'); } $('stage').classList.remove('used'); time(); view(); } links();
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-r]'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); const h = a.hash; if (location.hash === h) go(); else location.hash = h; return; }
@@ -174,4 +208,5 @@ addEventListener('hashchange', go);
 $('creds').innerHTML = P.filter(PH).map(p => `<p class="small"><b>${p.n}:</b> ${credit(p)}</p>`).join('');
 document.querySelectorAll('[data-brand]').forEach(e => e.textContent = BRAND[e.dataset.brand]);
 go();
+self.siteReady = true; // config.js checks this
 }

@@ -14,7 +14,7 @@ Built using [Claude](https://claude.ai).
 
 ## What's in it
 
-**360° view.** Stand at any floor and look around, or fly around the tower from outside. Move the year from 2026 to 2030 and the upcoming towers appear. Clicking a tower selects it.
+**360° view.** Stand at any floor and look around, or fly around the tower from outside. Move the year from 2026 to 2030 and the upcoming towers appear. Clicking a tower selects it. Press Sun to move through the day, and Find sun to look up at it: the sun and shadows follow the real position for Byculla, and it tells you when that side gets sunlight and whether a tower blocks the sunset.
 
 ![Flying around Piramal Aranya](docs/screens/view.jpg)
 

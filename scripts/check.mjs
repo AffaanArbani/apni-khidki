@@ -12,6 +12,8 @@ for (const f of ['index.html', 'README.md']) if (!read(f).includes(BRAND.name)) 
 if (!read('index.html').match(/<title>(.*?)<\/title>/)[1].includes(BRAND.name)) bad.push('The <title> in index.html has a different name.');
 for (const [, f] of read('index.html').matchAll(/(?:src|href)="((?!https?:|#|mailto:)[^"]+)"/g)) has(f, 'index.html');
 
+for (const f of ['js/app.js', 'js/scene.js', 'js/vendor/three.min.js', 'css/style.css']) has(f, 'the site needs it');
+
 for (const [id, a] of Object.entries(AREAS)) {
   has(`${a.dir}/data.js`, id); has(`${a.dir}/city.js`, id);
   if (a !== AREA) continue; // data.js files are read against the active area

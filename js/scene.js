@@ -24,7 +24,7 @@ function Scene3D(stage, st, onTurn, onPick) {
     const cv = document.createElement('canvas'); cv.width = C.w; cv.height = C.h; const g = cv.getContext('2d');
     g.drawImage(im, 0, 0); g.globalAlpha = .55; g.globalCompositeOperation = 'saturation'; g.fillStyle = '#888'; g.fillRect(0, 0, C.w, C.h);
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in';
-    for (const [x, y] of [[C.w, 0], [0, C.h]]) { const q = g.createLinearGradient(0, 0, x, y); [[0, 0], [.13, 1], [.87, 1], [1, 0]].forEach(([p, o]) => q.addColorStop(p, `rgba(0,0,0,${o})`)); g.fillStyle = q; g.fillRect(0, 0, C.w, C.h); }
+    for (const [x, y] of [[C.w, 0], [0, C.h]]) { const q = g.createLinearGradient(0, 0, x, y); [[0, 0], [.05, 1], [.95, 1], [1, 0]].forEach(([p, o]) => q.addColorStop(p, `rgba(0,0,0,${o})`)); g.fillStyle = q; g.fillRect(0, 0, C.w, C.h); }
     const tx = new K.CanvasTexture(cv); tx.anisotropy = r.capabilities.getMaxAnisotropy();
     mapMat = new K.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false });
     const m = new K.Mesh(new K.PlaneGeometry(C.w * C.mpp, C.h * C.mpp), mapMat); m.rotation.x = -Math.PI / 2; m.position.set((C.w / 2 - C.ox) * C.mpp, 0, (C.h / 2 - C.oy) * C.mpp); s.add(m);
@@ -111,7 +111,7 @@ function Scene3D(stage, st, onTurn, onPick) {
   }
   function put(e, v3, hide, used, still) {
     const p = v3.clone().project(cam), w = e.offsetWidth || 90; let x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * Hh; const top = y; let off = hide || p.z > 1 || x < w / 2 || x > W - w / 2 || y > Hh - 70 || y < -200;
-    if (still) off = off || y < 60 || used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 + 4 && Math.abs(u[1] - y) < 26);
+    if (still) off = off || y < (W < 600 ? 165 : 60) || used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 + 4 && Math.abs(u[1] - y) < 26);
     else if (!off) { const lid = W < 600 && !stage.closest('.tm') ? 154 : 82; // crowded names stack upwards on a stem, so each still points at its own tower
       const hit = q => used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 + 4 && Math.abs(u[1] - q) < 27), a = Math.max(lid, y - 20); let q = a;
       for (let k = 0; k < 9 && q >= lid && hit(q); k++) q -= 28; if (q < lid) { q = a; for (let k = 0; k < 4 && hit(q); k++) q += 28; } off = hit(q); y = q;
@@ -123,7 +123,7 @@ function Scene3D(stage, st, onTurn, onPick) {
   function draw() {
     queued = 0; W = stage.clientWidth; Hh = stage.clientHeight; if (!W || !Hh) return;
     const z = r.getSize(new K.Vector2()); if (z.x !== W || z.y !== Hh) r.setSize(W, Hh);
-    cam.aspect = W / Hh; cam.up.set(0, 1, 0); const h = home(); if (at && at !== h && st.mode === 'fly' && !calm) { pan.x += at.x - h.x; pan.z += at.z - h.z; glide(); } at = h; const k = [st.home, yr(), st.eve, st.guess, st.mode].join(), tm = st.mode === 'time';
+    cam.clearViewOffset(); cam.aspect = W / Hh; cam.up.set(0, 1, 0); const h = home(); if (at && at !== h && st.mode === 'fly' && !calm) { pan.x += at.x - h.x; pan.z += at.z - h.z; glide(); } at = h; const k = [st.home, yr(), st.eve, st.guess, st.mode].join(), tm = st.mode === 'time';
     if (k !== key) { key = k; mood(); style(); const q = tm ? 1750 : 750; Object.assign(sun.shadow.camera, { left: -q, right: q, top: q, bottom: -q, far: tm ? 5200 : 3200 }); sun.shadow.camera.updateProjectionMatrix(); tm ? light(-150, -250) : light(h.x, h.z); }
     if (tm) { let moving = 0; T.forEach(t => { t.k ??= t.to; if (t.k !== t.to) { const s = calm ? 1 : .085; t.k = Math.abs(t.to - t.k) <= s ? t.to : t.k + Math.sign(t.to - t.k) * s; if (t.k !== t.to) moving = 1; else r.shadowMap.needsUpdate = true; } const e = t.k * t.k * (3 - 2 * t.k); t.g3.visible = t.k > 0; t.g3.scale.y = Math.max(.001, e); }); if (moving) paint(); }
     if (st.mode === 'win') {
@@ -132,12 +132,14 @@ function Scene3D(stage, st, onTurn, onPick) {
     } else if (orb()) {
       const by = tm ? 95 : h.h * .4; cam.fov = W < 600 ? 55 : 42; const tx = (tm ? -130 : h.x) + pan.x, tz = (tm ? -300 : h.z) + pan.z, a = az * R, e = el * R;
       cam.position.set(tx + Math.sin(a) * Math.cos(e) * dist, by + Math.sin(e) * dist, tz - Math.cos(a) * Math.cos(e) * dist); cam.lookAt(tx, by, tz);
+      if (W < 600 && !tm) cam.setViewOffset(W, Hh, 0, -Hh * .16, W, Hh); // tall screens: more city, less empty foreground
     } else { cam.fov = 40; cam.up.set(0, 0, -1); const x = h.x * .6 + 100 + mx, q = h.z * .6 + my; cam.position.set(x, 2200 / mz, q); cam.lookAt(x, 0, q); }
     s.fog.near = tm ? 2300 : 1100; s.fog.far = st.mode === 'map' ? 99999 : tm ? 8500 : 5200; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); sky.position.copy(cam.position);
     r.render(s, cam); const used = [];
-    [...T].sort((a, b) => cam.position.distanceTo(a.g3.position) - cam.position.distanceTo(b.g3.position)).forEach(t => { const y = st.mode === 'win' ? Math.min(t.h, eye() + Math.hypot(t.x - h.x, t.z - h.z) * .3) : t.h; put(t.tag, new K.Vector3(t.x, y, t.z), !t.g3.visible || t.hide || !tm && t.nl && t.id !== st.home, used); });
+    [...T].sort((a, b) => cam.position.distanceTo(a.g3.position) - cam.position.distanceTo(b.g3.position)).forEach(t => { const y = st.mode === 'win' ? Math.min(t.h, eye() + Math.hypot(t.x - h.x, t.z - h.z) * .3) : t.h; put(t.tag, new K.Vector3(t.x, y, t.z), !t.g3.visible || (st.names ? t.hide || !tm && t.nl && t.id !== st.home && t !== hov : t !== hov && (tm || t.id !== st.home)), used); });
     L.forEach(l => put(l.e, l.v, false, used, 1));
   }
+  let hov; // the tower under the mouse: its name shows even when names are off
   const paint = () => { if (!queued) queued = requestAnimationFrame(draw); };
   const mod = a => (a % 360 + 360) % 360, turned = () => { onTurn(); paint(); };
 
@@ -145,7 +147,8 @@ function Scene3D(stage, st, onTurn, onPick) {
   const pts = new Map(); let pinch = 0, vel = 0, from = 0, hitTag = null;
   // a tap that didn't turn into a drag picks the tower under it, by name or by the building itself
   const ray = new K.Raycaster(), under = e => { const b = stage.getBoundingClientRect(); ray.setFromCamera(new K.Vector2((e.clientX - b.left) / W * 2 - 1, 1 - (e.clientY - b.top) / Hh * 2), cam); const h = ray.intersectObjects(T.filter(t => t.g3.visible).map(t => t.g3), true).find(x => x.object.isMesh && x.object.visible); return h && T.find(t => t.g3 === h.object.parent); };
-  stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !pts.size) stage.classList.toggle('over', e.target === r.domElement && !!Hh && !!under(e)); });
+  stage.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || pts.size || !Hh) return; const t = e.target === r.domElement ? under(e) : T.find(q => q.tag === e.target); stage.classList.toggle('over', !!t); if (t !== hov) { hov = t; paint(); } });
+  stage.addEventListener('pointerleave', () => { if (hov) { hov = null; paint(); } });
   const zoomBy = f => { if (st.mode === 'win') zoom = Math.max(.8, Math.min(5, zoom * f)); else if (orb()) dist = Math.max(160, Math.min(3200, dist / f)); else mz = Math.max(.6, Math.min(7, mz * f)); paint(); };
   function move(dx, dy, slide) {
     if (!Hh) return;
@@ -166,15 +169,16 @@ function Scene3D(stage, st, onTurn, onPick) {
   stage.addEventListener('wheel', e => { e.preventDefault(); stage.classList.add('used'); zoomBy(Math.exp(-e.deltaY * .0012)); }, { passive: false });
   stage.tabIndex = 0; stage.onkeydown = e => { const k = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (e.target === stage && k) { e.preventDefault(); move(...k); } else if (e.key === '+' || e.key === '=') zoomBy(1.2); else if (e.key === '-') zoomBy(1 / 1.2); };
 
+  const near = () => stage.clientWidth < 600 ? 720 : 950; dist = near();
   let run = 0;
   const api = {
     ready: false, paint, zoomBy, draw,
     face(to) { api.spin(false); const id = ++run, from = st.ang, d = ((to - from + 540) % 360) - 180, t0 = performance.now(); if (st.mode === 'win') pitch = -4;
       const step = n => { if (id !== run) return; const k = calm ? 1 : Math.min(1, (n - t0) / 600), e = k * k * (3 - 2 * k); st.ang = mod(from + d * e); az = mod(st.ang + 180); turned(); if (k < 1) requestAnimationFrame(step); }; step(t0); },
-    mode(m) { api.spin(false); if (m === 'time') { dist = stage.clientWidth < 600 ? 2700 : 1950; el = 19; az = 160; pan.set(0, 0, 0); } else if (st.mode === 'time') { dist = 950; el = 26; } st.mode = m; if (m === 'fly') { az = mod(st.ang + 180); pan.set(0, 0, 0); } if (m === 'map') mx = my = 0; paint(); },
+    mode(m) { api.spin(false); if (m === 'time') { dist = stage.clientWidth < 600 ? 2700 : 1950; el = 19; az = 160; pan.set(0, 0, 0); } else if (st.mode === 'time') { dist = near(); el = 26; } st.mode = m; if (m === 'fly') { az = mod(st.ang + 180); pan.set(0, 0, 0); } if (m === 'map') mx = my = 0; paint(); },
     spin(on) { spin = on; stage.querySelector('#spin')?.setAttribute('aria-pressed', !!on); if (!on) return; let last = performance.now(); const go = n => { if (!spin || !stage.clientWidth) return; const d = Math.min(50, n - last) * .012; last = n; st.ang = mod(st.ang + d); az = mod(st.ang + 180); turned(); requestAnimationFrame(go); }; requestAnimationFrame(go); },
     get spinning() { return !!spin; },
-    shot(id, w, h, a = 222) { const t = T.find(q => q.id === id), was = st.eve; st.eve = true; mood(); style(id); light(t.x, t.z); r.setPixelRatio(1); r.setSize(w, h); cam.aspect = w / h; cam.fov = 34; cam.up.set(0, 1, 0); s.fog.far = 5200;
+    shot(id, w, h, a = 222) { const t = T.find(q => q.id === id), was = st.eve; st.eve = true; mood(); style(id); light(t.x, t.z); cam.clearViewOffset(); r.setPixelRatio(1); r.setSize(w, h); cam.aspect = w / h; cam.fov = 34; cam.up.set(0, 1, 0); s.fog.far = 5200;
       const D = t.h * 1.75 + 130, e = 9 * R; cam.position.set(t.x + Math.sin(a * R) * Math.cos(e) * D, t.h * .5 + Math.sin(e) * D, t.z - Math.cos(a * R) * Math.cos(e) * D); cam.lookAt(t.x, t.h * .47, t.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); sky.position.copy(cam.position);
       r.render(s, cam); const u = r.domElement.toDataURL('image/jpeg', .86); st.eve = was; key = ''; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(1, 1); paint(); return u; }
   };

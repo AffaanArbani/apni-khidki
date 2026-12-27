@@ -76,7 +76,7 @@ function compare() {
 }
 
 // 360° view
-const st = { home: 'baya', floor: 15, ang: 225, year: 2028, eve: false, guess: false, mode: 'win', ty: 2026 }, D = [['N', 'north'], ['NE', 'north-east'], ['E', 'east'], ['SE', 'south-east'], ['S', 'south'], ['SW', 'south-west'], ['W', 'west'], ['NW', 'north-west']];
+const st = { home: 'baya', floor: 15, ang: 225, year: 2028, eve: false, guess: false, mode: 'win', ty: 2026, names: matchMedia('(min-width:700px)').matches }, D = [['N', 'north'], ['NE', 'north-east'], ['E', 'east'], ['SE', 'south-east'], ['S', 'south'], ['SW', 'south-west'], ['W', 'west'], ['NW', 'north-west']];
 // towers at the edge of the map start off facing Byculla, where there's something to see
 const inward = () => { const h = tw(); if (st.mode === 'win' && Math.hypot(h.x, h.z) > 1250) st.ang = (Math.atan2(-h.x, h.z) * 180 / Math.PI + 360) % 360; };
 const pageOf = t => ({ s: 'salsette', jas: 'jasdan', cont: 'continental', bel: 'bellevue', planet: 'planetgodrej', viv: 'vivarea', belv: 'belvedere', pm: 'pmahalaxmi', eif: 'eiffel', orc: 'orchidenclave', min: 'minerva', lb: 'bellissimo', nat: 'nathani', sim: 'simana', mag: 'magnum', ahan: 'aranya', avyan: 'aranya' })[t.id.replace(/\d+$/, '')] || t.id.replace(/\d+$/, '');
@@ -105,7 +105,10 @@ async function view(id) {
 $('home').onchange = e => { st.home = e.target.value; inward(); up(); }; $('floor').oninput = e => { st.floor = +e.target.value; up(); }; $('guess').onchange = e => { st.guess = e.target.checked; if (!st.guess && tw().g) st.home = 'baya'; up(); };
 $('dirs').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (gl && st.mode !== 'map') gl.face(b.dataset.i * 45); else { if (gl) { st.mode = 'win'; gl.mode('win'); } st.ang = b.dataset.i * 45; up(); } };
 $('years').onclick = e => { const b = e.target.closest('button'); if (b) { st.year = +b.dataset.y; up(); } };
-$('modes').onclick = e => { const m = e.target.dataset.m; if (m && gl) { gl.mode(m); up(); } }; $('eve').onclick = () => { st.eve = !st.eve; $('eve').setAttribute('aria-pressed', st.eve); up(); }; $('spin').onclick = () => { if (!gl) return; if (st.mode === 'map') gl.mode('win'); gl.spin(!gl.spinning); up(); }; $('zin').onclick = () => gl?.zoomBy(1.3); $('zout').onclick = () => gl?.zoomBy(1 / 1.3);
+// names over the towers: on for big screens, off for phones, until the visitor chooses
+try { const n = localStorage.getItem('apnikhidki-names'); if (n) st.names = n === '1'; } catch {}
+const showNames = () => { $('names').setAttribute('aria-pressed', st.names); $('names').title = st.names ? 'Hide tower names' : 'Show tower names'; }; showNames();
+$('modes').onclick = e => { const m = e.target.dataset.m; if (m && gl) { gl.mode(m); up(); } }; $('eve').onclick = () => { st.eve = !st.eve; $('eve').setAttribute('aria-pressed', st.eve); up(); }; $('names').onclick = () => { st.names = !st.names; showNames(); try { localStorage.setItem('apnikhidki-names', +st.names); } catch {} gl?.paint(); }; $('spin').onclick = () => { if (!gl) return; if (st.mode === 'map') gl.mode('win'); gl.spin(!gl.spinning); up(); }; $('zin').onclick = () => gl?.zoomBy(1.3); $('zout').onclick = () => gl?.zoomBy(1 / 1.3);
 
 const A = [[2019, 28500], [2020, 29200], [2021, 30800], [2022, 32900], [2023, 35100], [2024, 36200], [2025, 37500]], B = [[2025.95, 45150], [2026.2, 44050], [2026.45, 43900], [2026.7, 49000]];
 const plot = () => { const e = $('chart'), w = e.clientWidth, h = 340; if (!w) return; const X = y => 52 + (y - 2019) / 7.7 * (w - 112), Y = v => h - 34 - (v - 25000) / 26000 * (h - 80), ln = (d, c) => `<polyline points="${d.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="none" style="stroke:${c}" stroke-width="3.5" stroke-linejoin="round"/>` + d.map(p => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" style="fill:${c}"/>`).join('');

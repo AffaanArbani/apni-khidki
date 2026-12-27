@@ -96,3 +96,4 @@ footer{background:var(--plum);color:#e9e0e8;padding-block:34px;font-size:15px}fo
 .brand{display:inline-flex;align-items:center;gap:10px}.logo{width:32px;height:32px;flex:none}
 .fb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:12px}.fb b{font:400 23px Marcellus,Georgia,serif}.fb span{opacity:.85}footer .in p+p{margin-top:10px}
 .ph .btn[aria-pressed=true]{background:#f6f0f4;color:#221d28;border-color:#f6f0f4}#stage:has(#wait) #hint{display:none}
+@media(max-width:600px){.tm #stage>.bl{top:66px;bottom:auto}#stage>.tr{gap:6px}#stage .tr .rnd{padding-inline:14px}}

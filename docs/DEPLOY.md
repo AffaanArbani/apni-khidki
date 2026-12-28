@@ -27,8 +27,8 @@ git push -u origin main
 ## 2. Connect Cloudflare Pages
 
 1. Sign in at <https://dash.cloudflare.com>. A free account is enough.
-2. Open **Workers & Pages** and select **Create application**.
-3. At the bottom of the page, select the link to continue to **Pages** (it says **Get started** or **Continue to Pages**). The main buttons above it make a Worker, which is a different product.
+2. While signed in, open <https://dash.cloudflare.com/?to=/:account/pages/new>. This goes straight to the Pages setup. The **Create application** button on the dashboard makes a Worker, which is a different product.
+3. You should see "Get started with Pages".
 4. Select **Import an existing Git repository**, then **GitHub**.
 5. When GitHub asks, choose **Only select repositories** and pick `apni-khidki`.
 6. Select the repository, then **Begin setup**.
@@ -40,7 +40,7 @@ git push -u origin main
 | Production branch | `main` |
 | Framework preset | None |
 | Build command | `exit 0` |
-| Build output directory | `/` |
+| Build output directory | leave empty (the `/` is already filled in) |
 
 8. Select **Save and Deploy**.
 

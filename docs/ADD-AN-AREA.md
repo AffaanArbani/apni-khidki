@@ -1,23 +1,12 @@
 # Adding another area of Mumbai
 
-Each area has its own folder, so Byculla's data stays separate from Worli's or Parel's.
+Each area has its own data, and the site loads only the one somebody picks. Links look like `#girgaon-projects`.
 
-**What's ready:** the folder layout, the settings in `js/config.js`, and the map maths, which works from each area's centre.
+1. Make a folder in `areas`, with a `data.js` and a `city.js`. Neighbouring areas can share a folder, the way Girgaon and Grant Road do.
+2. Add the area to `AREAS` in `js/config.js`: name, folder, data files, centre of the map, first tower, featured projects, project count and card picture. The menu, home page cards and search box pick it up from there.
+3. In the data file, define `S` (sources), `P` (projects), `T` (towers), `NEAR`, `PRICE`, `STREET`, `SMAP`, `PHOTO`, `OLD`, `PAGEOF`, `SCENE` (sea, park and place names) and `TEXT` (words for that area only). Copying `areas/agripada` is the easiest start.
+4. `city.js` holds building outlines and a street map picture from OpenStreetMap, in metres east and south of the centre.
+5. Put a `street.jpg` in `images/places`, and one picture per project in `images/models`. Set `np: 1` on a project that has none.
+6. Run `node scripts/check.mjs`.
 
-**What isn't built yet:** the site shows one area at a time, and there's no area switcher. Some words in `index.html` are about Byculla, including the home page, price dates and history. Rani Baug and the sea labels in `js/scene.js` are also fixed.
-
-## Steps
-
-1. Copy `areas/byculla` to, say, `areas/worli`.
-2. Add it in `js/config.js` with the centre of its map:
-
-```js
-worli: { name: 'Worli', dir: 'areas/worli', lat: 19.0, lng: 72.815 },
-```
-
-3. Collect the projects, towers, prices and sources, and replace the data in `data.js`. This is most of the work.
-4. Make a new `city.js` from OpenStreetMap: building outlines plus a street map picture, in metres east and south of the centre.
-5. Replace the pictures, and credit them in `CREDITS.md`.
-6. Point `AREA` in `js/config.js` and the `data.js` line in `index.html` at the new area, then run `node scripts/check.mjs`.
-
-When the second area is ready, the next job is a switcher in the menu that loads the chosen area's `data.js`, with the fixed Byculla wording moved into each area's folder.
+Only add real projects with a source. If something can't be found, leave it out and the page says "not found".

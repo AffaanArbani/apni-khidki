@@ -1,6 +1,6 @@
 # Editing the data
 
-Everything about Byculla is in `areas/byculla/data.js`. Prices are in crore rupees and sizes are carpet area in square feet.
+Everything about Byculla is in `areas/byculla/data.js`. Girgaon and Grant Road are in `areas/girgaon-grantroad`, and Agripada, Mazgaon and Dongri each have a folder, in the same format. Area prices and rents are in `js/prices.js`. Prices are in crore rupees and sizes are carpet area in square feet.
 
 ## A project (list `P`)
 

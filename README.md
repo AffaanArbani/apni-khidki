@@ -4,17 +4,17 @@
 
 ![Looking west from floor 36 of Piramal Aranya](docs/screens/window.jpg)
 
-A property website for Byculla, Mumbai. You pick a tower and a floor and see what's outside the window, including towers that haven't been built yet.
+A property website for South Mumbai, area by area: Byculla, Girgaon, Grant Road, Agripada, Mazgaon and Dongri so far. You pick a tower and a floor and see what's outside the window, including towers that haven't been built yet.
 
-Byculla is full of new launches right now, and they're going up close to each other. The brochure shows you the pool. It doesn't tell you that another 60 floors are coming up in front of your balcony in 2029. That's the part I wanted to be able to check.
+I started with Byculla because it's full of new launches right now, and they're going up close to each other. The brochure shows you the pool. It doesn't tell you that another 60 floors are coming up in front of your balcony in 2029. That's the part I wanted to be able to check.
 
-It has 27 projects so far, with 42 towers in 3D on the real street map. Once Byculla is solid I want to do more of Mumbai.
+There are 250 projects so far, both upcoming and already built: 28 in and around Byculla, 39 in Girgaon, 29 in Grant Road, 51 in Agripada, 68 in Mazgaon and 35 in Dongri. Towers stand in 3D on the real street map. Each area loads only its own data, so adding more doesn't slow the others down.
 
 Built using [Claude](https://claude.ai).
 
 ## What's in it
 
-**360° view.** Stand at any floor and look around, or fly around the tower from outside. Move the year from 2026 to 2030 and the upcoming towers appear. Clicking a tower selects it. Press Sun to move through the day, and Find sun to look up at it: the sun and shadows follow the real position for Byculla, and it tells you when that side gets sunlight and whether a tower blocks the sunset.
+**360° view.** Stand at any floor and look around, or fly around the tower from outside. Move the year from 2026 to 2030 and the upcoming towers appear. Clicking a tower selects it. Press Sun to move through the day, and Find sun to look up at it: the sun and shadows follow the real position for the area, and it tells you when that side gets sunlight and whether a tower blocks the sunset.
 
 ![Flying around Piramal Aranya](docs/screens/view.jpg)
 
@@ -32,14 +32,16 @@ Built using [Claude](https://claude.ai).
 
 ![Time machine at 2026](docs/screens/time.jpg)
 
-**Prices.** Asking rates and rents in Byculla. Type in a quote you've been given and it tells you if it's high for the area.
+**Prices.** Asking rates and rents for each area. Type in a quote you've been given and it tells you if it's high for the area.
 
 It works on phones, and there's a dark mode that follows your device.
 
 <details>
-<summary>All 27 projects</summary>
+<summary>Byculla’s projects</summary>
 
 Starting prices are what was advertised on 26 December 2026.
+
+This table is Byculla's. The other lists are on the site, and in the `areas` folder. I haven't read the full MahaRERA records for those areas yet, so their pages don't show court cases, complaints or sales figures.
 
 | Project | Builder | Sold as | Homes | From | Status |
 |---|---|---|---|---:|---|
@@ -94,8 +96,13 @@ index.html              every page is in here
 js/app.js               page switching, filters, compare, calculators
 js/scene.js             the 3D city
 js/config.js            site name, motto, area
-areas/byculla/data.js   all the projects, towers, prices and sources
-areas/byculla/city.js   building outlines and the street map
+areas/byculla/              projects, towers, prices, sources and the map for Byculla
+areas/girgaon-grantroad/    the same for Girgaon and Grant Road, each with its own map
+areas/agripada/             the same for Agripada
+areas/mazgaon/              the same for Mazgaon
+areas/dongri/               the same for Dongri
+js/prices.js                area prices and rents, worked out the same way everywhere
+js/common.js                icons and licences used by every area
 css/style.css
 scripts/check.mjs       checks the data for mistakes
 ```
@@ -110,7 +117,7 @@ It catches missing files, duplicate ids and sources that don't exist. GitHub run
 
 Each page has its own link: `#seventh` opens a project, `#compare-seventh-aranya` opens a comparison, `#view-aranya` opens the 3D view from that tower.
 
-Adding another area means a new folder next to `byculla` with its own data and map. There's no way to switch areas on the site yet. Notes are in [docs/ADD-AN-AREA.md](docs/ADD-AN-AREA.md).
+Adding another area means a new folder in `areas` and one line in `js/config.js`. Notes are in [docs/ADD-AN-AREA.md](docs/ADD-AN-AREA.md).
 
 ## Where the data comes from
 

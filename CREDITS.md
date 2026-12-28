@@ -40,3 +40,7 @@ The 3D pictures in `models/`, plus `places/view.jpg` and `brand/share.jpg`, are 
 Tower heights and floors come from [Wikipedia's list of tallest buildings in Mumbai](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Mumbai). Project facts come from the [MahaRERA portal](https://maharera.maharashtra.gov.in/) and the property sites linked on each project page.
 
 Street View pictures belong to Google. The site only links to them and holds no copies.
+
+## Girgaon, Grant Road, Agripada, Mazgaon and Dongri
+
+The pictures in the `images` folders of those areas are our own 3D models and crops of the street map. Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).

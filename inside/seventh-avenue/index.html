@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Inside Seventh Avenue | Apni Khidki</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../brand/favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#2b2432;color:#f6f0f4;color-scheme:dark;font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;height:100dvh}
+button,select,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}:focus-visible{outline:3px solid #f28564;outline-offset:2px}[hidden]{display:none!important}
+h1,h2{font:400 22px/1.15 Marcellus,Georgia,serif;margin:0}p{margin:0}
+header{display:flex;align-items:center;gap:12px;padding:8px max(14px,2vw)}header p{color:#c9bccb;font-size:14px;margin-right:auto}
+.b{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #6b5d73;background:#2b2432;font-weight:500;white-space:nowrap}a.b{display:inline-flex;align-items:center;text-decoration:none;color:inherit}.b:hover{border-color:#f6f0f4}.b.go{background:#f28564;border-color:#f28564;color:#221d28;font-weight:600}
+#stage{flex:1;position:relative;overflow:hidden;background:#cfe0e8;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#stage.drag{cursor:grabbing}#stage canvas{display:block}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+#tags b{position:absolute;left:0;top:0;padding:2px 10px;border-radius:99px;background:#fffffff0;color:#221d28;font-weight:600;font-size:13px;white-space:nowrap;pointer-events:none}#tags .due{background:#f9d9cd}
+#where{position:absolute;left:14px;top:14px;max-width:calc(100% - 180px);padding:8px 14px;border-radius:12px;background:#2b2432e6;pointer-events:none;line-height:1.35}#where b{display:block;font-weight:600}#where span{font-size:14px;color:#dacfdc}
+#plan{position:absolute;right:14px;top:14px;border-radius:12px;background:#fff;box-shadow:0 2px 12px #0004;cursor:pointer;touch-action:manipulation}
+#steps{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:#2b2432e6;font-size:15px;text-align:center;width:max-content;max-width:calc(100% - 28px);pointer-events:none}
+#stick{position:absolute;left:20px;bottom:20px;width:116px;height:116px;border-radius:50%;background:#2b243299;border:2px solid #ffffff80;touch-action:none;display:none}#stick i{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:#f28564;pointer-events:none}
+@media(any-pointer:coarse){#stick{display:block}#hint{bottom:150px}#steps{bottom:30px;left:auto;right:14px;transform:none;flex-direction:column}}
+#big{position:absolute;inset:0;z-index:3;background:#fff;color:#221d28;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);gap:8px;padding:12px 14px;cursor:default}#big div{display:flex;align-items:center;gap:12px;justify-content:space-between}#big .b{background:#2b2432;color:#fff}#map{width:100%;height:100%;min-height:0;cursor:pointer}body.full header{display:none}#out{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;background:#2b2432e6}body.full #out{display:block}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:10px max(14px,2vw) 12px}
+.f{display:flex;align-items:center;gap:10px;font-size:15px}.f>label,.f>span{color:#c9bccb}select{min-height:44px;padding:0 10px;border-radius:10px;border:1px solid #6b5d73;background:#3a3143;font-size:16px}
+input[type=range]{width:min(210px,34vw);height:44px;accent-color:#f28564}output{min-width:28px;font-weight:600;font-size:18px}
+.seg{display:flex;border:1px solid #6b5d73;border-radius:99px;overflow:hidden}.seg button{min-height:42px;padding:0 13px;border:0;background:none}.seg [aria-pressed=true]{background:#f28564;color:#221d28;font-weight:600}.seg button:focus-visible{outline-offset:-4px}
+#more{display:none}
+dialog{color:#f6f0f4;background:#2b2432;border:0;border-radius:18px;padding:22px;max-width:560px;width:calc(100% - 28px);max-height:88dvh;overflow:auto}dialog::backdrop{background:#000a}dialog p,dialog li{margin-top:10px;color:#e4dae6}dialog h2{font-size:26px}dialog ul{padding-left:20px;margin:0}dialog .b{margin-top:16px}
+@media(max-width:760px){.w{display:none}header p{display:none}header h1{margin-right:auto;font-size:18px}header{gap:6px}header .b{padding:0 12px}#out{top:auto;bottom:14px;left:auto;right:14px;transform:none}body.full #steps{bottom:76px}footer{gap:6px 12px;padding:6px 12px 8px}.f.x{display:none}footer.open .f.x{display:flex}#more{display:block;margin-left:auto}.seg button{padding:0 10px}input[type=range]{width:22vw}#where{left:10px;top:10px;max-width:calc(100% - 152px);font-size:15px}#plan{right:10px;top:10px}.f>label[for=flat]{display:none}}
+@media(max-width:480px){header{flex-wrap:wrap}header h1{width:100%;padding-top:2px}header .b{flex:1;justify-content:center;min-height:40px}}
+</style></head><body>
+<header><h1>Inside Seventh Avenue</h1><p>Rubberwala, Byculla. Our own model, not made or approved by the builder.</p><a class="b" href="../../index.html#byculla-seventh">Back<span class="w">&nbsp;to project</span></a><button class="b" id="full">Full screen</button><button class="b" id="ask">About<span class="w">&nbsp;this model</span></button></header>
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="3D view of the flat. Use W A S D to walk and the arrow keys to turn."></canvas><div id="tags"></div>
+<div id="where" role="status"><b>Opening the flat…</b><span></span></div><canvas id="plan" width="10" height="10" role="button" tabindex="0" aria-label="Open the floor plan"></canvas>
+<button class="b" id="out">Exit full screen</button><div id="steps" hidden><button class="b go" id="up">Up a floor</button><button class="b go" id="dn">Down a floor</button></div><p id="hint">Drag to look around. Walk with W A S D.</p><div id="stick" aria-hidden="true"><i></i></div>
+<section id="big" hidden aria-label="Floor plan"><div><h2>Tap a spot to go there</h2><button class="b" id="shut">Close plan</button></div><canvas id="map"></canvas></section></div>
+<footer><div class="f"><label for="flat">Flat</label><select id="flat" aria-label="Flat"></select></div>
+<div class="f"><label for="floor">Floor</label><input type="range" id="floor" min="0"><output id="fno" for="floor"></output></div><button class="b" id="more" aria-expanded="false">More</button>
+<div class="f x"><span>Year</span><div class="seg" id="year"></div></div><div class="f x"><span>Time</span><div class="seg" id="time"></div></div>
+<button class="b f x" id="fur" aria-pressed="false">Add furniture</button></footer>
+<dialog id="about"><h2>About this model</h2>
+<p>This is our own 3D model of Wing A's typical floor. We measured it from the floor plan dated 2 November 2023 in Seventh Avenue's MahaRERA record (P51900048564). Rubberwala did not make or approve it.</p>
+<ul><li><b>From the plan:</b> walls, rooms, doors, window positions, lifts, stairs, and the 3.1 m from floor to floor.</li>
+<li><b>From the builder's video of a finished 489 sq ft flat:</b> marble floors, wall tiles, black window frames, doors, kitchen counter, ceiling lights, fans and ACs. We used the same finish in all 12 flats. Living room windows are narrower than the line on the plan, because that is how the finished flat looks.</li>
+<li><b>Flat numbers:</b> floor number plus flat number, so flat 02 on floor 15 is 1502. IndexTap uses the same numbers.</li>
+<li><b>Our guess:</b> exact window and ceiling heights, the lobby's finish, and where taps and toilets sit. Furniture is off at first. If you add it, it is only there to show scale.</li>
+<li><b>Outside:</b> streets and building outlines are from OpenStreetMap. Small buildings are all drawn 14 m tall, and some towers are plain blocks. A tower that isn't finished by the year you pick is shown see-through, with its planned year.</li>
+<li><b>Building position:</b> placed by matching the site plan with the street map, so it can be a few metres off.</li>
+<li><b>Floors left out:</b> 7, 14, 21 and 28 have a refuge area, so their layout is different.</li></ul>
+<p>Plans can change. Check the current approved plan and the flat itself before you decide anything.</p>
+<p>Map data © OpenStreetMap contributors (ODbL).</p><button class="b go" id="ok">Back to the flat</button></dialog>
+<script src="../../js/vendor/three.min.js"></script><script src="plan.js"></script><script src="towers.js"></script><script src="walk.js"></script>
+</body></html>

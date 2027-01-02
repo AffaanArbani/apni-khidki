@@ -28,6 +28,8 @@ Files are in `areas/byculla/images/`. They have been cropped or resized. Photos 
 
 The 3D pictures in `models/`, plus `places/view.jpg` and `brand/share.jpg`, are our own renders. They also use OpenStreetMap data.
 
+The Seventh Avenue walk-through in `inside/` is our own 3D model. We measured it from the floor plan dated 2 November 2023 in the project's [MahaRERA](https://maharera.maharashtra.gov.in/) record (P51900048564), and matched the finishes to the builder's video. It contains no plan sheets, video frames or logos. Rubberwala did not make or approve it.
+
 ## Code, icons and fonts
 
 - Site built using [Claude](https://claude.ai), Anthropic's AI assistant

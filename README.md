@@ -75,6 +75,10 @@ This table is Byculla's. The other lists are on the site, and in the `areas` fol
 
 </details>
 
+### Inside a building
+
+`inside/seventh-avenue/` is a 3D walk-through of Seventh Avenue's typical floor. Its button shows on the project page because of the `INSIDE` list at the end of `js/config.js`. To take it off the site, delete that line and the folder.
+
 ## Running it
 
 Download it and open `index.html`. That's it, there's no build step and nothing to install.

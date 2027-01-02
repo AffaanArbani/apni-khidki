@@ -35,3 +35,8 @@ self.addEventListener?.('load', () => {
     else if (!sessionStorage.getItem('apnikhidki-retry')) { sessionStorage.setItem('apnikhidki-retry', '1'); setTimeout(() => location.reload(), 1500); }
   } catch {}
 });
+
+// Buildings you can walk inside. To remove one from the site, delete its line here and its folder in inside/
+const INSIDE = {
+  seventh: 'inside/seventh-avenue/index.html',
+};
